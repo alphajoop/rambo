@@ -1,8 +1,8 @@
 import { invoke } from "@tauri-apps/api/core";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartPoint, SystemStats } from "../types/system";
 
-const MAX_POINTS = 20;
+const MAX_POINTS = 28;
 
 const pushPoint = (series: ChartPoint[], value: number) => {
 	const time = new Date().toLocaleTimeString("fr-FR", {
@@ -19,11 +19,9 @@ export const useSystemStats = () => {
 	const [cpuSeries, setCpuSeries] = useState<ChartPoint[]>([]);
 	const [ramSeries, setRamSeries] = useState<ChartPoint[]>([]);
 	const [error, setError] = useState<string | null>(null);
-	const [highCpuNotified, setHighCpuNotified] = useState(false);
+	const highCpuNotified = useRef(false);
 
 	useEffect(() => {
-		let intervalId: ReturnType<typeof setInterval>;
-
 		const fetchStats = async () => {
 			try {
 				const nextStats = await invoke<SystemStats>("get_system_stats");
@@ -34,7 +32,7 @@ export const useSystemStats = () => {
 					: 0;
 				setRamSeries((prev) => pushPoint(prev, ramPercent));
 
-				if (nextStats.cpuUsage > 80 && !highCpuNotified) {
+				if (nextStats.cpuUsage > 80 && !highCpuNotified.current) {
 					if (
 						"Notification" in window &&
 						Notification.permission === "granted"
@@ -43,11 +41,11 @@ export const useSystemStats = () => {
 							body: `CPU élevé détecté: ${nextStats.cpuUsage.toFixed(1)}%`,
 						});
 					}
-					setHighCpuNotified(true);
+					highCpuNotified.current = true;
 				}
 
 				if (nextStats.cpuUsage <= 70) {
-					setHighCpuNotified(false);
+					highCpuNotified.current = false;
 				}
 
 				setError(null);
@@ -59,14 +57,14 @@ export const useSystemStats = () => {
 		};
 
 		fetchStats();
-		intervalId = setInterval(fetchStats, 1000);
+		const intervalId = setInterval(fetchStats, 1000);
 
 		if ("Notification" in window && Notification.permission === "default") {
 			Notification.requestPermission();
 		}
 
 		return () => clearInterval(intervalId);
-	}, [highCpuNotified]);
+	}, []);
 
 	const memoryPercent = useMemo(() => {
 		if (!stats?.ramTotal) {

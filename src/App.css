@@ -1,14 +1,14 @@
 :root {
-	font-family: "Inter", "SF Pro Text", "Segoe UI", sans-serif;
-	line-height: 1.45;
+	font-family: "Inter", "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+	line-height: 1.4;
 	font-weight: 400;
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	color: #e9edf4;
-	background-color: #070b12;
 	--ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--glass-border: rgba(255, 255, 255, 0.17);
+	--glass-panel: rgba(17, 23, 35, 0.68);
 }
 
 * {
@@ -25,45 +25,100 @@ body,
 body {
 	background:
 		radial-gradient(
-			circle at 20% 10%,
-			rgba(85, 135, 255, 0.18),
+			circle at 12% -5%,
+			rgba(117, 181, 255, 0.42),
 			transparent 40%
 		),
-		radial-gradient(circle at 80% 0%, rgba(90, 255, 194, 0.14), transparent 35%),
-		#070b12;
-	color: #e9edf4;
+		radial-gradient(
+			circle at 90% 0%,
+			rgba(160, 120, 255, 0.34),
+			transparent 34%
+		),
+		linear-gradient(180deg, #0f1321 0%, #090d18 100%);
+	color: #eef3ff;
 }
 
-.dashboard-shell {
-	max-width: 1120px;
-	margin: 0 auto;
-	padding: 2.25rem 1.2rem 2rem;
+.app-frame {
+	min-height: 100vh;
+	display: grid;
+	place-items: center;
+	padding: 2rem 1rem;
 }
 
-.dashboard-header {
-	display: flex;
-	justify-content: space-between;
+.mac-window {
+	width: min(1160px, 100%);
+	border-radius: 24px;
+	padding: 1rem;
+	background: linear-gradient(
+		180deg,
+		rgba(255, 255, 255, 0.07),
+		rgba(255, 255, 255, 0.03)
+	);
+	border: 1px solid var(--glass-border);
+	backdrop-filter: blur(24px) saturate(130%);
+	box-shadow:
+		0 42px 80px rgba(2, 6, 14, 0.55),
+		inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.window-toolbar {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
 	align-items: center;
-	margin-bottom: 1.4rem;
+	gap: 1rem;
+	padding: 0.45rem 0.45rem 1rem;
 }
 
-.dashboard-header h1 {
+.traffic-lights {
+	display: flex;
+	gap: 0.45rem;
+}
+
+.light {
+	width: 12px;
+	height: 12px;
+	border-radius: 999px;
+	display: inline-block;
+	box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.light-red {
+	background: #ff5f57;
+}
+
+.light-yellow {
+	background: #febc2e;
+}
+
+.light-green {
+	background: #28c840;
+}
+
+.window-title-group {
+	text-align: center;
+}
+
+.window-title-group h1 {
 	margin: 0;
-	font-size: clamp(1.6rem, 4vw, 2.3rem);
+	font-size: clamp(1.45rem, 2.9vw, 2rem);
 	letter-spacing: -0.02em;
 }
 
-.dashboard-header p {
-	margin: 0.35rem 0 0;
-	color: #95a2b8;
+.window-title-group p {
+	margin: 0.2rem 0 0;
+	font-size: 0.9rem;
+	color: #abc0e8;
 }
 
 .status-pill {
-	padding: 0.35rem 0.7rem;
+	padding: 0.38rem 0.75rem;
 	border-radius: 999px;
-	font-size: 0.82rem;
-	background: rgba(106, 144, 255, 0.2);
-	border: 1px solid rgba(106, 144, 255, 0.35);
+	font-size: 0.78rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: #d8f3ff;
+	background: rgba(97, 189, 255, 0.2);
+	border: 1px solid rgba(126, 204, 255, 0.34);
 }
 
 .metrics-grid {
@@ -73,25 +128,25 @@ body {
 }
 
 .metric-card {
-	background: linear-gradient(
-		180deg,
-		rgba(17, 24, 39, 0.92),
-		rgba(12, 18, 31, 0.88)
-	);
-	border: 1px solid rgba(145, 162, 190, 0.18);
-	border-radius: 16px;
+	background: var(--glass-panel);
+	border: 1px solid rgba(159, 180, 214, 0.25);
+	border-radius: 18px;
 	padding: 1rem;
-	box-shadow: 0 24px 45px rgba(0, 0, 0, 0.35);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.08),
+		0 18px 40px rgba(3, 8, 18, 0.35);
 	transition:
 		transform 180ms var(--ease-out),
-		border-color 200ms var(--ease-out),
-		box-shadow 200ms var(--ease-out);
+		box-shadow 220ms var(--ease-out),
+		border-color 220ms var(--ease-out);
 }
 
 .metric-card:hover {
 	transform: translateY(-2px);
-	border-color: rgba(144, 173, 255, 0.35);
-	box-shadow: 0 26px 44px rgba(0, 0, 0, 0.45);
+	border-color: rgba(183, 210, 255, 0.45);
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 25px 46px rgba(3, 8, 18, 0.45);
 }
 
 .metric-card:active {
@@ -107,31 +162,31 @@ body {
 
 .card-title {
 	margin: 0;
-	font-size: 0.86rem;
-	color: #99a8c0;
-	letter-spacing: 0.08em;
+	font-size: 0.78rem;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
+	color: #b9c7df;
 }
 
 .card-value {
 	margin: 0;
-	font-size: 1.65rem;
-	font-weight: 600;
-	letter-spacing: -0.02em;
+	font-size: 1.8rem;
+	font-weight: 620;
+	letter-spacing: -0.03em;
 }
 
 .card-subtitle {
-	margin: 0.3rem 0 0.85rem;
-	color: #8f9bb0;
-	font-size: 0.88rem;
+	margin: 0.35rem 0 0.85rem;
+	font-size: 0.9rem;
+	color: #9dafcf;
 }
 
 .progress-track {
-	height: 0.55rem;
+	height: 0.58rem;
 	border-radius: 999px;
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(255, 255, 255, 0.1);
 	overflow: hidden;
-	margin-bottom: 0.8rem;
+	margin-bottom: 0.85rem;
 }
 
 .progress-fill {
@@ -141,48 +196,52 @@ body {
 }
 
 .progress-ram {
-	background: linear-gradient(90deg, #4e9eff, #66c8ff);
+	background: linear-gradient(90deg, #5a9dff, #6bd7ff);
 }
 
 .progress-disk {
-	background: linear-gradient(90deg, #9b6bff, #d08fff);
+	background: linear-gradient(90deg, #ad7dff, #ef96ff);
 }
 
 .chart-wrapper {
-	height: 155px;
+	height: 164px;
 }
 
 .chart-wrapper svg {
-	height: 100%;
-	width: 100%;
 	display: block;
+	width: 100%;
+	height: 100%;
 }
 
 .chart-placeholder {
 	height: 100%;
 	display: grid;
 	place-items: center;
-	color: #7f8da4;
+	border-radius: 11px;
+	border: 1px dashed rgba(162, 182, 215, 0.42);
+	color: #9db3d6;
 	font-size: 0.85rem;
-	border: 1px dashed rgba(127, 141, 164, 0.32);
-	border-radius: 10px;
 }
+
 .error-banner {
-	margin-bottom: 1rem;
-	padding: 0.6rem 0.85rem;
-	border-radius: 10px;
-	background: rgba(255, 94, 129, 0.12);
-	border: 1px solid rgba(255, 94, 129, 0.35);
-	color: #ffc8d7;
+	margin: 0 0.45rem 1rem;
+	padding: 0.65rem 0.9rem;
+	border-radius: 12px;
+	background: rgba(255, 112, 138, 0.14);
+	border: 1px solid rgba(255, 112, 138, 0.35);
+	color: #ffcfdb;
 }
 
 @media (max-width: 940px) {
-	.metrics-grid {
+	.window-toolbar {
 		grid-template-columns: 1fr;
+		justify-items: center;
+		gap: 0.7rem;
+		padding-bottom: 0.7rem;
 	}
 
-	.chart-wrapper {
-		height: 140px;
+	.metrics-grid {
+		grid-template-columns: 1fr;
 	}
 }
 

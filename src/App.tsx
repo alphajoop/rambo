@@ -22,52 +22,59 @@ function App() {
 		useSystemStats();
 
 	return (
-		<main className="dashboard-shell">
-			<header className="dashboard-header">
-				<div>
-					<h1>Rambo</h1>
-					<p>Moniteur système en temps réel</p>
-				</div>
-				<span className="status-pill">Actualisation: 1s</span>
-			</header>
-
-			{error ? <div className="error-banner">Erreur: {error}</div> : null}
-
-			<section className="metrics-grid">
-				<MetricCard
-					title="CPU"
-					value={`${stats?.cpuUsage.toFixed(1) ?? "0.0"}%`}
-					subtitle="Charge processeur globale"
-				>
-					<LineMetricChart series={cpuSeries} lineColor="#66f3c4" />
-				</MetricCard>
-
-				<MetricCard
-					title="RAM"
-					value={`${memoryPercent.toFixed(1)}%`}
-					subtitle={`${formatBytes(stats?.ramUsed ?? 0)} / ${formatBytes(stats?.ramTotal ?? 0)}`}
-				>
-					<div className="progress-track">
-						<div
-							className="progress-fill progress-ram"
-							style={{ width: `${memoryPercent}%` }}
-						/>
+		<main className="app-frame">
+			<section className="mac-window">
+				<header className="window-toolbar">
+					<div className="traffic-lights" aria-hidden="true">
+						<span className="light light-red" />
+						<span className="light light-yellow" />
+						<span className="light light-green" />
 					</div>
-					<LineMetricChart series={ramSeries} lineColor="#4e9eff" />
-				</MetricCard>
-
-				<MetricCard
-					title="Disque"
-					value={`${diskPercent.toFixed(1)}%`}
-					subtitle={`${formatBytes(stats?.diskUsed ?? 0)} / ${formatBytes(stats?.diskTotal ?? 0)}`}
-				>
-					<div className="progress-track">
-						<div
-							className="progress-fill progress-disk"
-							style={{ width: `${diskPercent}%` }}
-						/>
+					<div className="window-title-group">
+						<h1>Rambo</h1>
+						<p>Moniteur système • style macOS moderne</p>
 					</div>
-				</MetricCard>
+					<span className="status-pill">Live • 1 seconde</span>
+				</header>
+
+				{error ? <div className="error-banner">Erreur: {error}</div> : null}
+
+				<section className="metrics-grid">
+					<MetricCard
+						title="CPU"
+						value={`${stats?.cpuUsage.toFixed(1) ?? "0.0"}%`}
+						subtitle="Charge processeur globale"
+					>
+						<LineMetricChart series={cpuSeries} lineColor="#7fffd2" />
+					</MetricCard>
+
+					<MetricCard
+						title="RAM"
+						value={`${memoryPercent.toFixed(1)}%`}
+						subtitle={`${formatBytes(stats?.ramUsed ?? 0)} / ${formatBytes(stats?.ramTotal ?? 0)}`}
+					>
+						<div className="progress-track">
+							<div
+								className="progress-fill progress-ram"
+								style={{ width: `${memoryPercent}%` }}
+							/>
+						</div>
+						<LineMetricChart series={ramSeries} lineColor="#70b8ff" />
+					</MetricCard>
+
+					<MetricCard
+						title="Disque"
+						value={`${diskPercent.toFixed(1)}%`}
+						subtitle={`${formatBytes(stats?.diskUsed ?? 0)} / ${formatBytes(stats?.diskTotal ?? 0)}`}
+					>
+						<div className="progress-track">
+							<div
+								className="progress-fill progress-disk"
+								style={{ width: `${diskPercent}%` }}
+							/>
+						</div>
+					</MetricCard>
+				</section>
 			</section>
 		</main>
 	);
