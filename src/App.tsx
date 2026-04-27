@@ -1,49 +1,74 @@
-import { invoke } from "@tauri-apps/api/core";
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
+import { LineMetricChart } from "./components/LineMetricChart";
+import { MetricCard } from "./components/MetricCard";
+import { useSystemStats } from "./hooks/useSystemStats";
 import "./App.css";
 
-function App() {
-	const [greetMsg, setGreetMsg] = useState("");
-	const [name, setName] = useState("");
-
-	async function greet() {
-		// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-		setGreetMsg(await invoke("greet", { name }));
+const formatBytes = (bytes: number) => {
+	if (bytes === 0) {
+		return "0 B";
 	}
 
+	const units = ["B", "KB", "MB", "GB", "TB"];
+	const exponent = Math.min(
+		Math.floor(Math.log(bytes) / Math.log(1024)),
+		units.length - 1,
+	);
+	const value = bytes / 1024 ** exponent;
+	return `${value.toFixed(exponent > 1 ? 1 : 0)} ${units[exponent]}`;
+};
+
+function App() {
+	const { stats, cpuSeries, ramSeries, memoryPercent, diskPercent, error } =
+		useSystemStats();
+
 	return (
-		<main className="container">
-			<h1>Welcome to Tauri + React</h1>
+		<main className="dashboard-shell">
+			<header className="dashboard-header">
+				<div>
+					<h1>Rambo</h1>
+					<p>Moniteur système en temps réel</p>
+				</div>
+				<span className="status-pill">Actualisation: 1s</span>
+			</header>
 
-			<div className="row">
-				<a href="https://vite.dev" target="_blank" rel="noopener">
-					<img src="/vite.svg" className="logo vite" alt="Vite logo" />
-				</a>
-				<a href="https://tauri.app" target="_blank" rel="noopener">
-					<img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-				</a>
-				<a href="https://react.dev" target="_blank" rel="noopener">
-					<img src={reactLogo} className="logo react" alt="React logo" />
-				</a>
-			</div>
-			<p>Click on the Tauri, Vite, and React logos to learn more.</p>
+			{error ? <div className="error-banner">Erreur: {error}</div> : null}
 
-			<form
-				className="row"
-				onSubmit={(e) => {
-					e.preventDefault();
-					greet();
-				}}
-			>
-				<input
-					id="greet-input"
-					onChange={(e) => setName(e.currentTarget.value)}
-					placeholder="Enter a name..."
-				/>
-				<button type="submit">Greet</button>
-			</form>
-			<p>{greetMsg}</p>
+			<section className="metrics-grid">
+				<MetricCard
+					title="CPU"
+					value={`${stats?.cpuUsage.toFixed(1) ?? "0.0"}%`}
+					subtitle="Charge processeur globale"
+				>
+					<LineMetricChart series={cpuSeries} lineColor="#66f3c4" />
+				</MetricCard>
+
+				<MetricCard
+					title="RAM"
+					value={`${memoryPercent.toFixed(1)}%`}
+					subtitle={`${formatBytes(stats?.ramUsed ?? 0)} / ${formatBytes(stats?.ramTotal ?? 0)}`}
+				>
+					<div className="progress-track">
+						<div
+							className="progress-fill progress-ram"
+							style={{ width: `${memoryPercent}%` }}
+						/>
+					</div>
+					<LineMetricChart series={ramSeries} lineColor="#4e9eff" />
+				</MetricCard>
+
+				<MetricCard
+					title="Disque"
+					value={`${diskPercent.toFixed(1)}%`}
+					subtitle={`${formatBytes(stats?.diskUsed ?? 0)} / ${formatBytes(stats?.diskTotal ?? 0)}`}
+				>
+					<div className="progress-track">
+						<div
+							className="progress-fill progress-disk"
+							style={{ width: `${diskPercent}%` }}
+						/>
+					</div>
+				</MetricCard>
+			</section>
 		</main>
 	);
 }
